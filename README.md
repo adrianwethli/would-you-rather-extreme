@@ -1,6 +1,6 @@
 # Would You Rather Extreme?
 
-A native Android party game for groups sharing one phone. Dark, modern look. Works fully offline, with no accounts, no ads and no subscriptions.
+A native Android party game for groups sharing one phone. Dark, modern look. Works fully offline, with no accounts, no ads, no subscriptions and no data collected.
 
 ## Status
 

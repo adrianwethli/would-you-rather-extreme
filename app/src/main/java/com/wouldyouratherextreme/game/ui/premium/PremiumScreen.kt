@@ -166,6 +166,7 @@ private fun IncludedCard(modifier: Modifier = Modifier) {
                 "New packs planned for the future",
                 "One-time purchase, no subscription",
                 "No ads, works fully offline",
+                "No data collected",
             ).forEach { line ->
                 Text(
                     text = "✓  $line",

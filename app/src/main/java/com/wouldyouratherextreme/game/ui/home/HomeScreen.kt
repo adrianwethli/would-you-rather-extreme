@@ -109,7 +109,7 @@ private fun Title(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Pick a side. Defend it. Together on one phone. No ads.\nNo bullshit. Only insane questions.",
+            text = "Pick a side. Defend it. Together on one phone.\nNo ads. No data collected.\nNo bullshit. Only insane questions.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
