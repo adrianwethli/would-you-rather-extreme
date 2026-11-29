@@ -28,6 +28,11 @@ data class GameSession(
 
     val isLast: Boolean get() = index == questions.lastIndex
 
+    val isFirst: Boolean get() = index == 0
+
+    /** True when the group is somewhere in the middle of a round, so "Continue" makes sense. */
+    val hasProgress: Boolean get() = !finished && index > 0
+
     /** Records the group's pick. Picking again simply replaces the earlier pick. */
     fun choose(choice: Choice): GameSession = copy(choice = choice)
 
@@ -35,6 +40,19 @@ data class GameSession(
     fun next(): GameSession =
         if (isLast) copy(choice = null, finished = true)
         else copy(index = index + 1, choice = null)
+
+    /** Goes back to the previous question (with no pick shown). On the first question nothing changes. */
+    fun previous(): GameSession =
+        if (isFirst) this else copy(index = index - 1, choice = null, finished = false)
+
+    /**
+     * Updates the round to a new set of playable questions, for example after Premium is unlocked.
+     * The questions already in the round keep their order and the group stays where it is;
+     * new questions are shuffled and added at the end. If the round was already over and new
+     * questions were added, the round continues straight with the first new question.
+     */
+    fun withPool(pool: List<Question>, random: Random = Random.Default): GameSession =
+        resume(questions.map { it.id }, index, finished, pool, random)
 
     /** Starts a new round with the same questions in a new random order. */
     fun reshuffled(random: Random = Random.Default): GameSession {
@@ -46,6 +64,32 @@ data class GameSession(
         /** A brand-new round: all questions from [pool] in a random order. */
         fun shuffled(pool: List<Question>, random: Random = Random.Default): GameSession =
             GameSession(pool.shuffled(random))
+
+        /**
+         * Rebuilds a saved round (from the phone's storage) using the questions in [pool].
+         * Saved questions that no longer exist are skipped; questions that are new since the save
+         * (for example a newly bought pack) are shuffled and added at the end.
+         * If nothing usable was saved, a brand-new shuffled round starts.
+         */
+        fun resume(
+            savedIds: List<String>,
+            savedIndex: Int,
+            savedFinished: Boolean,
+            pool: List<Question>,
+            random: Random = Random.Default,
+        ): GameSession {
+            val byId = pool.associateBy { it.id }
+            val kept = savedIds.distinct().mapNotNull { byId[it] }
+            if (kept.isEmpty()) return shuffled(pool, random)
+            val keptIds = kept.map { it.id }.toSet()
+            val added = pool.filter { it.id !in keptIds }.shuffled(random)
+            val all = kept + added
+            return when {
+                savedFinished && added.isNotEmpty() -> GameSession(all, index = kept.size)
+                savedFinished -> GameSession(all, index = all.lastIndex, finished = true)
+                else -> GameSession(all, index = savedIndex.coerceIn(kept.indices))
+            }
+        }
 
         /**
          * Shuffles [pool], but makes sure the round does not start with [avoidFirst]

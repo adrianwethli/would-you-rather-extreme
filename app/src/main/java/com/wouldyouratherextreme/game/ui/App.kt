@@ -2,6 +2,7 @@ package com.wouldyouratherextreme.game.ui
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -9,6 +10,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.wouldyouratherextreme.game.data.ProgressStore
 import com.wouldyouratherextreme.game.domain.Choice
 import com.wouldyouratherextreme.game.domain.GameSession
 import com.wouldyouratherextreme.game.domain.Question
@@ -30,33 +32,37 @@ private enum class Screen { AGE_GATE, HOME, GAME, PREMIUM, FINISHED }
  * a proper navigation library can be added later if the app grows.
  *
  * - [library] holds the free and the premium questions.
+ * - [progress] saves the round (order, position, Premium) on the phone, so the group can continue later.
  * - [allowTestUnlock] is true only in test builds: it lets the Premium page simulate a purchase
  *   without paying, so the extra questions can be tried. Real purchases (Google Play Billing) come later.
  */
 @Composable
 fun WouldYouRatherExtremeApp(
     library: QuestionLibrary,
+    progress: ProgressStore,
     allowTestUnlock: Boolean,
     onExit: () -> Unit,
 ) {
     // The 18+ warning shows every time the app starts, until it is confirmed.
-    // (Remembering the answer between starts comes later, together with saved progress.)
     var ageConfirmed by rememberSaveable { mutableStateOf(false) }
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
-    // For now, premium is forgotten when the app is closed. Saving it comes later.
-    var premiumUnlocked by rememberSaveable { mutableStateOf(false) }
+    var premiumUnlocked by rememberSaveable { mutableStateOf(progress.premiumUnlocked) }
 
     val questions = library.playable(premiumUnlocked)
-    // Every new start of the app begins with the questions in a fresh random order.
+    // Continue the round saved on this phone; the very first time, start a fresh random order.
     val sessionSaver = remember(questions) { gameSessionSaver(questions) }
     var session by rememberSaveable(stateSaver = sessionSaver) {
-        mutableStateOf(GameSession.shuffled(questions))
+        mutableStateOf(progress.load(questions) ?: GameSession.shuffled(questions))
     }
+    // Every change (next, back, new round) is saved right away.
+    LaunchedEffect(session) { progress.save(session) }
 
     val unlockForTesting = {
         premiumUnlocked = true
-        // Start a fresh round that includes the extra questions.
-        session = GameSession.shuffled(library.playable(true))
+        progress.premiumUnlocked = true
+        // Keep the round going: the new questions are added at the end, so a group that already
+        // finished the free questions continues directly with question 51.
+        session = session.withPool(library.playable(true))
     }
 
     val shown = when {
@@ -73,9 +79,12 @@ fun WouldYouRatherExtremeApp(
             )
 
             Screen.HOME -> HomeScreen(
-                onPlay = {
-                    // Coming back to a round that is already over starts a new shuffled round.
-                    if (session.finished) session = session.reshuffled()
+                continueAt = if (session.hasProgress) session.number else null,
+                total = session.total,
+                onContinue = { screen = Screen.GAME },
+                onNewGame = {
+                    // A new game always starts with all questions in a new random order.
+                    session = session.reshuffled()
                     screen = Screen.GAME
                 },
                 onPremium = { screen = Screen.PREMIUM },
@@ -86,6 +95,7 @@ fun WouldYouRatherExtremeApp(
                 session = session,
                 onChoose = { session = session.choose(it) },
                 onNext = { session = session.next() },
+                onPrevious = { session = session.previous() },
                 onBack = { screen = Screen.HOME },
             )
 

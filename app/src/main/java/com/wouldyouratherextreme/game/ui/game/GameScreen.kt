@@ -12,8 +12,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,6 +51,7 @@ fun GameScreen(
     session: GameSession,
     onChoose: (Choice) -> Unit,
     onNext: () -> Unit,
+    onPrevious: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -108,28 +112,107 @@ fun GameScreen(
                         modifier = Modifier.padding(vertical = 12.dp),
                     )
                 }
+                AnswerCards(
+                    question = question,
+                    choice = session.choice,
+                    onChoose = onChoose,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // Goes back to the previous question; switched off on the first one.
+            OutlinedButton(
+                onClick = onPrevious,
+                enabled = !session.isFirst,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(64.dp),
+                shape = RoundedCornerShape(32.dp),
+            ) {
+                Text(
+                    text = "← Back",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Button(
+                onClick = onNext,
+                modifier = Modifier
+                    .weight(2f)
+                    .height(64.dp),
+                shape = RoundedCornerShape(32.dp),
+            ) {
+                Text(
+                    text = if (session.isLast) "Finish" else "Next question",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The two answers. Held upright, they are stacked on top of each other; held sideways,
+ * they sit next to each other, so the cards keep a good shape instead of becoming thin strips.
+ */
+@Composable
+private fun AnswerCards(
+    question: Question,
+    choice: Choice?,
+    onChoose: (Choice) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val sideways = maxWidth > maxHeight
+        if (sideways) {
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 AnswerCard(
                     text = question.optionA,
-                    isSelected = session.choice == Choice.A,
+                    isSelected = choice == Choice.A,
+                    onClick = { onChoose(Choice.A) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+                OrLabel(modifier = Modifier.padding(horizontal = 12.dp))
+                AnswerCard(
+                    text = question.optionB,
+                    isSelected = choice == Choice.B,
+                    onClick = { onChoose(Choice.B) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                AnswerCard(
+                    text = question.optionA,
+                    isSelected = choice == Choice.A,
                     onClick = { onChoose(Choice.A) },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
                 )
-                Text(
-                    text = "OR",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 4.sp,
-                    color = MaterialTheme.colorScheme.secondary,
-                    textAlign = TextAlign.Center,
+                OrLabel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
                 )
                 AnswerCard(
                     text = question.optionB,
-                    isSelected = session.choice == Choice.B,
+                    isSelected = choice == Choice.B,
                     onClick = { onChoose(Choice.B) },
                     modifier = Modifier
                         .weight(1f)
@@ -137,22 +220,20 @@ fun GameScreen(
                 )
             }
         }
-
-        Button(
-            onClick = onNext,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp)
-                .height(64.dp),
-            shape = RoundedCornerShape(32.dp),
-        ) {
-            Text(
-                text = if (session.isLast) "Finish" else "Next question",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-        }
     }
+}
+
+@Composable
+private fun OrLabel(modifier: Modifier = Modifier) {
+    Text(
+        text = "OR",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 4.sp,
+        color = MaterialTheme.colorScheme.secondary,
+        textAlign = TextAlign.Center,
+        modifier = modifier,
+    )
 }
 
 /**
@@ -231,6 +312,7 @@ private val previewQuestions = listOf(
 )
 
 @Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 800, heightDp = 380)
 @Composable
 private fun GameScreenPreview() {
     WouldYouRatherExtremeTheme {
@@ -238,6 +320,7 @@ private fun GameScreenPreview() {
             session = GameSession(previewQuestions, choice = Choice.A),
             onChoose = {},
             onNext = {},
+            onPrevious = {},
             onBack = {},
         )
     }

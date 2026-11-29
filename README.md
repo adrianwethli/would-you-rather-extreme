@@ -4,7 +4,7 @@ A native Android party game for groups sharing one phone. Dark, modern look. Wor
 
 ## Status
 
-**Stage 1 - first playable prototype.** A home screen with a Play button and a Premium card, a game screen with two large answer cards and a Next button (questions come in a random order), an end-of-round screen with "Reshuffle questions" and "Get more questions" buttons, and a Premium preview page (the unlock button is switched off until Google Play Billing is added). An adults-only (18+) warning screen appears first when the app starts. The 50 free questions are loaded from a file inside the app (`app/src/main/assets/questions/free_pack.json`). The 50 premium questions are in `premium_pack_01.json`. **In the test version** (the debug APK from the cloud build) the Premium page has an "Unlock Premium (test)" button that simulates the purchase, so all 100 questions can be played without paying. It exists only in debug builds; in a public release build the unlock stays switched off until Google Play Billing is added. Saved progress comes in a later stage.
+**Stage 1 - first playable prototype.** A home screen with a Play button and a Premium card, a game screen with two large answer cards and a Next button (questions come in a random order), an end-of-round screen with "Reshuffle questions" and "Get more questions" buttons, and a Premium preview page (the unlock button is switched off until Google Play Billing is added). An adults-only (18+) warning screen appears first when the app starts. The 50 free questions are loaded from a file inside the app (`app/src/main/assets/questions/free_pack.json`). The 50 premium questions are in `premium_pack_01.json`. **In the test version** (the debug APK from the cloud build) the Premium page has an "Unlock Premium (test)" button that simulates the purchase, so all 100 questions can be played without paying. It exists only in debug builds; in a public release build the unlock stays switched off until Google Play Billing is added. The game screen has a Back button to return to earlier questions, and with the phone held sideways the two answer cards sit next to each other. Progress is saved on the phone (question order, current question, and the test Premium unlock), so the home screen offers "Continue where you stopped" next to "New game". Unlocking Premium keeps the current order and adds the 50 new questions at the end, so a group that finished the free questions continues straight with question 51.
 
 ## Questions
 
@@ -12,7 +12,6 @@ Questions live in JSON files, not in the code. Each question has two answer card
 
 ## Planned
 
-- Save each phone's shuffled question order and progress locally (now that all 100 questions are in)
 - Remember the 18+ confirmation between app starts
 - More premium packs added over time
 - One-time premium unlock through Google Play Billing

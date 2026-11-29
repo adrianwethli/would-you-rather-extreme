@@ -114,4 +114,62 @@ class GameSessionTest {
     fun outOfRangeIndexIsRejected() {
         GameSession(questions, index = 3)
     }
+
+    @Test
+    fun previousGoesBackAndClearsThePick() {
+        val session = GameSession(questions, index = 2).choose(Choice.A).previous()
+        assertEquals("2", session.current.id)
+        assertNull(session.choice)
+    }
+
+    @Test
+    fun previousOnTheFirstQuestionDoesNothing() {
+        val session = GameSession(questions)
+        assertEquals(session, session.previous())
+    }
+
+    @Test
+    fun hasProgressOnlyInTheMiddleOfARound() {
+        assertFalse(GameSession(questions).hasProgress)
+        assertTrue(GameSession(questions, index = 1).hasProgress)
+        assertFalse(GameSession(questions, index = 2).next().hasProgress)
+    }
+
+    @Test
+    fun resumeKeepsTheSavedOrderAndPosition() {
+        val session = GameSession.resume(listOf("3", "1", "2"), 1, false, questions)
+        assertEquals(listOf("3", "1", "2"), session.questions.map { it.id })
+        assertEquals("1", session.current.id)
+        assertFalse(session.finished)
+    }
+
+    @Test
+    fun resumeAfterAFinishedRoundWithNewQuestionsContinuesWithTheFirstNewOne() {
+        val pool = questions + listOf(question("4"), question("5"))
+        val session = GameSession.resume(listOf("2", "3", "1"), 2, true, pool, Random(7))
+        assertEquals(listOf("2", "3", "1"), session.questions.take(3).map { it.id })
+        assertEquals(listOf("4", "5"), session.questions.drop(3).map { it.id }.sorted())
+        assertEquals(3, session.index)
+        assertFalse(session.finished)
+    }
+
+    @Test
+    fun resumeAfterAFinishedRoundWithoutNewQuestionsStaysFinished() {
+        val session = GameSession.resume(listOf("2", "3", "1"), 2, true, questions)
+        assertTrue(session.finished)
+    }
+
+    @Test
+    fun resumeWithNothingUsableStartsAFreshRound() {
+        val session = GameSession.resume(listOf("gone"), 5, false, questions, Random(1))
+        assertEquals(questions.map { it.id }.sorted(), session.questions.map { it.id }.sorted())
+        assertEquals(0, session.index)
+    }
+
+    @Test
+    fun withPoolAddsNewQuestionsAtTheEndAndKeepsThePosition() {
+        val session = GameSession(questions, index = 1).withPool(questions + question("4"))
+        assertEquals(listOf("1", "2", "3", "4"), session.questions.map { it.id })
+        assertEquals("2", session.current.id)
+    }
 }
