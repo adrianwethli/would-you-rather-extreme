@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon: a pink "?" and a blue "!" on the dark background.
+     Drawn on a 108x108 grid; everything stays inside the centre circle so no phone shape cuts it off. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- "?" hook -->
+    <path
+        android:pathData="M34,41 A10,10 0 1,1 51.07,48.07 L44.5,53.5 L44.5,58"
+        android:strokeColor="#FF4D6D"
+        android:strokeWidth="7.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- "?" dot -->
+    <path
+        android:fillColor="#FF4D6D"
+        android:pathData="M44.5,64 a4.5,4.5 0 1,1 0,9 a4.5,4.5 0 1,1 0,-9z" />
+    <!-- "!" line -->
+    <path
+        android:pathData="M66,33 L66,57"
+        android:strokeColor="#4DA3FF"
+        android:strokeWidth="7.5"
+        android:strokeLineCap="round" />
+    <!-- "!" dot -->
+    <path
+        android:fillColor="#4DA3FF"
+        android:pathData="M66,64 a4.5,4.5 0 1,1 0,9 a4.5,4.5 0 1,1 0,-9z" />
+</vector>

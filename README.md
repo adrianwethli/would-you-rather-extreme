@@ -34,6 +34,10 @@ The test build is signed with a different temporary key each time, so **uninstal
 
 The same APK is also attached to every run on the **Actions** tab, in the **Artifacts** section (`debug-apk`, as a zip file).
 
+## App icon
+
+A pink "?" and a blue "!" on the dark background. The phone icon is drawn in code (`app/src/main/res/drawable/ic_launcher_foreground.xml`, an Android adaptive icon). The 512 × 512 picture for the Google Play store page is `store/play-icon-512.png` (source: `store/play-icon.svg`).
+
 ## Project facts
 
 - Kotlin and Jetpack Compose
